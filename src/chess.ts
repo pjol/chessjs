@@ -58,7 +58,7 @@ export function xoroshiro128(state: bigint) {
 const rand = xoroshiro128(0xa187eb39cdcaed8f31c4b365b102e01en)
 
 const PIECE_KEYS = Array.from({ length: 2 }, () =>
-  Array.from({ length: 6 }, () => Array.from({ length: 128 }, () => rand())),
+  Array.from({ length: 7 }, () => Array.from({ length: 128 }, () => rand())),
 )
 
 const EP_KEYS = Array.from({ length: 8 }, () => rand())
@@ -76,9 +76,10 @@ export const BISHOP = 'b'
 export const ROOK = 'r'
 export const QUEEN = 'q'
 export const KING = 'k'
+export const SUPERKNIGHT = 's'
 
 export type Color = 'w' | 'b'
-export type PieceSymbol = 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
+export type PieceSymbol = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 's'
 
 // prettier-ignore
 export type Square =
@@ -398,6 +399,7 @@ const PAWN_OFFSETS = {
 
 const PIECE_OFFSETS = {
   n: [-18, -33, -31, -14, 18, 33, 31, 14],
+  s: [-18, -33, -31, -14, 18, 33, 31, 14, -32, 32, -2, 2],
   b: [-17, -15, 17, 15],
   r: [-16, 1, 16, -1],
   q: [-17, -16, -15, 1, 17, 16, 15, -1],
@@ -442,9 +444,9 @@ const RAYS = [
   -15,  0,  0,  0,  0,  0,  0,-16,  0,  0,  0,  0,  0,  0,-17
 ];
 
-const PIECE_MASKS = { p: 0x1, n: 0x2, b: 0x4, r: 0x8, q: 0x10, k: 0x20 }
+const PIECE_MASKS = { p: 0x1, n: 0x2, b: 0x4, r: 0x8, q: 0x10, k: 0x20, s: 0x40 }
 
-const SYMBOLS = 'pnbrqkPNBRQK'
+const SYMBOLS = 'pnbrqksPNBRQKS'
 
 const PROMOTIONS: PieceSymbol[] = [KNIGHT, BISHOP, ROOK, QUEEN]
 
@@ -985,6 +987,7 @@ export class Chess {
       r: 3,
       q: 4,
       k: 5,
+      s: 6,
     }[type]
 
     return PIECE_KEYS[colorIndex][typeIndex][i]
@@ -1367,6 +1370,7 @@ export class Chess {
       q: 0,
       k: 0,
       p: 0,
+      s: 0,
     }
     const bishops = []
     let numPieces = 0
@@ -1629,8 +1633,8 @@ export class Chess {
               break
             }
 
-            /* break, if knight or king */
-            if (type === KNIGHT || type === KING) break
+            /* break, if knight, king, or superknight */
+            if (type === KNIGHT || type === KING || type === SUPERKNIGHT) break
           }
         }
       }
